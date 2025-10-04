@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Electron App</title>
+</head>
+
+<body>
+    <webview src="http://localhost:9000/index.html" style="width: 100%; height: 100%;"></webview>
+
+    <script>
+        // Example usage of the exposed API from preload.js
+        electronAPI.sendToMain('test-channel', { message: 'Hello from renderer process' });
+    </script>
+</body>
+
+</html>

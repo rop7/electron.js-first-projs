@@ -1,0 +1,45 @@
+{
+  "name": "rsp.wifiman",
+  "version": "1.0.0",
+  "author": "<ropsoft> zaffpontoquarenta@gmail.com",
+  "description": "A fast, simple and dynamic terminal on tray.",
+  "homepage": "https://github.com/ropsoft/redman",
+  "main": "src/main.js",
+  "scripts": {
+    "dev": "NODE_ENV=development electron . --trace-warnings --remote-allow-origins=* --watch",
+    "serve": "/usr/bin/web-term",
+    "start": "NODE_ENV=production electron . --remote-allow-origins=* --watch",
+    "dist": "NODE_ENV=production electron-builder --linux deb --x64",
+    "install": "killall rsp.wifiman; sudo apt remove rsp.wifiman -y --purge; sudo dpkg -i dist/rsp.wifiman_1.0.0_amd64.deb || true",
+    "postinstall": "electron-builder install-app-deps",
+    "release": "yarn dist && yarn install && yarn postinstall",
+    "git:up": "git add . && git commit -m 'update' && git push",
+    "test:getInterfaces": "node ./test/getInterfaces.js",
+    "test:getKnownWifis": "node ./test/getKnownWifis.js"
+  },
+  "build": {
+    "appId": "io.ropsoft.rsp.wifiman",
+    "productName": "rsp.wifiman",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "linux": {
+      "icon": "build/icons",
+      "target": [
+        "deb"
+      ],
+      "category": "Settings"
+    }
+  },
+  "dependencies": {
+    "electron-devtools-installer": "^3.2.0",
+    "electron-packager": "^17.1.2",
+    "web-term": "^5.2.1"
+  },
+  "devDependencies": {
+    "electron": "^25.1.0",
+    "electron-reload": "^2.0.0-alpha.1",
+    "electron-reloader": "^1.2.3"
+  }
+}

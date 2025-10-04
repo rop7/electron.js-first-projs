@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title> rsp.redman - Red Light Manager</title>
+    
+    <style>
+
+        * {
+             user-select: none !important;
+        }
+
+        @font-face { 
+            font-family: 'RobotoRsp'; 
+            src: url(./fonts/Roboto-Regular.ttf) format('ttf'); 
+        }
+                
+        body {
+            font-family: 'RobotoRsp';
+            text-align: center;
+            padding: 20px;
+            overflow: hidden;
+            font-size: 99%;
+            color: whitesmoke;
+        }
+
+        #title {
+            font-weight: normal;
+            font-size: 990%;
+        }
+
+        #warmnessRange {
+            width: 100%;
+        }
+
+        #warmnessWrapper {
+            text-align: left;
+        }
+
+        #warmnessWrapper small {
+            letter-spacing: 1.2px;
+            font-family: 'Roboto';
+        }
+
+        #warmnessValue {
+            margin-top: 13px;
+            font-size: 12px;
+            color:rgb(252, 198, 132);
+        }
+
+        #warmnessValue,
+        #warmnessWrapper {
+            font-family: 'Roboto';
+        }
+
+    </style>
+</head>
+
+<body>
+    
+    <input type="range" id="warmnessRange" min="1000" max="10000" step="50" value="5000">
+
+    <p id="warmnessWrapper">
+        <small>Current warmness <span style="opacity: 0.9">⇲</span> </small>
+        <span style="font-size: 100%; position: relative; top: -1.7px;"> </span>
+        <span id="warmnessValue" style="letter-spacing: 0.5px;"><b>1500</b></span>
+    </p>
+
+    <script src="utils.js"></script>
+    
+    <script lang="js">
+
+        const { ipcRenderer } = require('electron');
+
+        window.rsp = {
+            PRIMARY_COLOR: '#' + process.env.RSP_PRIMARY_COLOR,
+            SECONDARY_COLOR: '#' + process.env.RSP_SECONDARY_COLOR,
+            GRADIENT_DEG_COLOR: process.env.RSP_GRADIENT_DEG_COLOR
+        }
+
+        let primaryColor = window.rsp.PRIMARY_COLOR,
+            secondaryColor = window.rsp.SECONDARY_COLOR,
+            gradientColorDeg = window.rsp.GRADIENT_DEG_COLOR;
+
+        const primaryColorRgba = toRgba(primaryColor, 1)
+        const secondaryColorRgba = toRgba(secondaryColor, 0.77)
+        const backgroundColor = `linear-gradient(${gradientColorDeg}, ${primaryColorRgba} 0%, ${secondaryColorRgba} 100%)`;
+
+        console.log('primaryColor', primaryColor)
+        console.log('secondaryColor', secondaryColor)
+        console.log('backgroundColor', backgroundColor)
+
+        document.getElementsByTagName('html')[0].style.background = backgroundColor;
+
+        const range = document.getElementById('warmnessRange');
+        const value = document.getElementById('warmnessValue');
+        
+        range.addEventListener('input', () => {
+            const warmness = range.value;
+            value.textContent = warmness;
+            ipcRenderer.send('set-warmness', warmness);
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                ipcRenderer.send('app-action', 'hide');            
+            }
+        });
+
+    </script>
+</body>
+
+</html>

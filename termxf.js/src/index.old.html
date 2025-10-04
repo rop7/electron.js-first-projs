@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>rsp.wifiman - NewAppTittle</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="style.css" rel="stylesheet">
+</head>
+
+<body>
+    <div id="app">
+        <v-app>
+            <v-main>
+
+
+                <!-- APPS REAL CONTAINER -->
+                <v-container fluid id="mainContainer" style="display: none">
+                    <v-row justify="center">
+
+
+
+                        <!-- first section -->
+                        <v-col cols="12" class="pb-0">
+
+                            <v-card class="fist-section" outlined>
+                            
+                                <v-card-text class="pa-2">
+                                    <v-row>
+                                        
+                                        <v-col cols="2" style="text-align: center;">
+                                            <v-icon style="font-size: 430%">mdi-expansion-card-variant</v-icon>
+                                        </v-col>
+                                        
+                                        <v-col cols="4">
+                                            <v-select 
+                                                @input="interfaceSwitch"
+                                                :value="wifiInterfaceActive"
+                                                :items="wifiInterfaces" 
+                                                item-text="name"
+                                                item-value="wifiInterfaceActive"
+                                                label="Interface"
+                                                density="compact"></v-select>
+                                        </v-col>
+                                        
+                                        <v-col cols="3">
+
+                                            <v-text-field 
+                                                name="status" 
+                                                readonly="readonly"
+                                                variant="underlined" 
+                                                :prepend-icon="wifiInterfaceActiveIcon"
+                                                :value="wifiInterfaceActive.up ? 'Ativo' : 'Inativo'"></v-text-field>
+                                        
+                                        </v-col>
+                                        
+                                        <v-col cols="3" style="align-content: center;">
+                                        
+                                            <v-btn style="margin-top: -22px;" height="45" v-if="wifiInterfaceActive.up">
+                                                <v-icon>mdi-stop-circle-outline</v-icon>
+                                            </v-btn>
+                                        
+                                            <v-btn style="margin-top: -22px;" height="45" v-else>
+                                                <v-icon>mdi-rocket</v-icon>
+                                            </v-btn>
+
+                                            <small style="display: inline-block; position: relative; top: -7px; margin-left: 15px; margin-top: 1px !important;">
+                                                <v-checkbox label="Default" @input="setDefaultInterface"/>
+                                            </small>
+
+                                        </v-col>
+                                    </v-row>
+                                </v-card-text>
+                            
+                            </v-card>
+                        </v-col>
+
+                        
+
+
+                        <!-- second section -->
+                        <v-col cols="12" class="pt-0 mt-2">
+                            
+                            <v-card class="second-section pa-1"
+                                    outlined
+                                    v-if="wifiConnectionActive.ssid">
+                                
+                                <v-card-text class="pt-0">
+
+                                            <v-icon size="small" class="mr-3 ml-3">mdi-wifi-strength-4</v-icon>{{ wifiConnectionActive.ssid }}
+                                                                                
+                                            <span class="ml-4" style="display: inline-block; width: 85%">
+                                                <v-progress-linear 
+                                                        height="10" 
+                                                        :value="wifiConnectionActive.quality"
+                                                        :color="getSignalColor(wifiConnectionActive.quality)" 
+                                                        class="mt-2"></v-progress-linear>
+                                            </span>
+
+                                            <div class="mt-5" style="font-size: 107% !important;">
+                                                <span>
+                                                    <strong>Channel: </strong>:
+                                                    {{ wifiConnectionActive.channel }}
+                                                </span>
+                                                <span class="ml-4">
+                                                    <strong>Frequency: </strong>:
+                                                    {{ wifiConnectionActive.frequency }}
+                                                </span>
+                                                <span class="ml-4">
+                                                    <strong>Security</strong>:
+                                                    {{ wifiConnectionActive.security || '(Public)' }}
+                                                </span>
+                                                <a class="ml-4" @click="cp(wifiConnectionActive.mac)">
+                                                    <strong style="color: whitesmoke;">
+                                                        <v-icon size="large">mdi-barcode</v-icon>
+                                                    </strong>                                              
+                                                    {{ wifiInterfaceActive.mac }}
+                                                </a>
+                                                <a class="ml-4" @click="cp(wifiInterfaceActive.ip)">
+                                                    <strong style="color: whitesmoke;">
+                                                        <v-icon size="large">mdi-ip</v-icon>
+                                                    </strong>
+                                                    {{ wifiInterfaceActive.ip || "0.0.0.0" }}
+                                                </a>
+                                                <a class="ml-4" @click="cp(connectionPublicIP)">
+                                                    <strong style="color: whitesmoke;">
+                                                        <v-icon size="large">mdi-earth</v-icon>
+                                                    </strong>
+                                                    {{ connectionPublicIP || "0.0.0.0" }}
+                                                </a>
+                                            </div>
+
+                                </v-card-text>
+                                
+                                <v-card-actions class="pt-0 pb-0 mt-0">
+
+                                    <v-row>
+
+                                        <v-col cols="3">
+                                            <v-btn :block="true" @click="reconnectActiveWifi">
+                                                <v-icon size="small" class="mr-2">mdi-wifi-refresh</v-icon>
+                                                Reconnect
+                                            </v-btn>
+                                        </v-col>
+                                        
+                                        <v-col cols="3">
+                                            <v-btn :block="true" @click="disconnectFromWifi">
+                                                <v-icon size="small" class="mr-2">mdi-wifi-off</v-icon>
+                                                Disconnect
+                                            </v-btn>
+                                        </v-col>
+
+                                        <v-col cols="3">
+                                            <v-btn :block="true" @click="setupCurrentWifi">
+                                                <v-icon size="small" class="mr-2">mdi-cogs</v-icon>
+                                                Settings
+                                            </v-btn>
+                                        </v-col>
+                                    
+                                        <v-col cols="3">
+                                            <v-btn :block="true" @click="getConnectionQrcreds">
+                                                <v-icon class="mr-2">mdi-qrcode</v-icon>
+                                                Credentials
+                                            </v-btn>
+                                        </v-col>
+
+                                    </v-row>
+
+                                </v-card-actions>
+
+                            </v-card>
+
+                            <v-card class="second-section pa-12 pb-0" outlined v-else>
+                                <v-icon>mdi-alert-circle</v-icon>
+                                <small>There is no active connections on this interface.</small>
+                            </v-card>
+                            
+                        </v-col>
+
+
+
+                        <!-- third-section -->
+                        <v-col cols="12" class="mt-0 pt-0 ">
+
+                            <v-card class="third-section" outlined v-if="wifiNetworks.length > 0">
+
+
+
+                                <!-- THIS COMPONENT SOMEHOW SUITS AS THE BORDER OF THE TABS DRWAWE -->
+                                <v-toolbar height="2" color="primary" title="User Profile"></v-toolbar>
+
+
+
+                                <v-row>
+
+
+
+
+
+                                    <v-col cols="2" class="pr-0">
+                                        
+                                        <!-- LATERAL TABS DRWAWER -->
+                                        <v-tabs color="primary" vertical>
+                                            <v-tab 
+                                                v-for="(tab, index) in tabs" 
+                                                :key="index" 
+                                                @click="currentTab = tab.value"
+                                                prepend-icon="mdi-account"
+                                                style="text-align: left !important; justify-content: left; font-size: x-small">
+                                                {{ tab.text }}
+                                            </v-tab>
+                                        </v-tabs>
+
+                                    </v-col>
+
+
+
+
+                                    <v-col cols="10" class="pl-0">
+
+
+
+
+
+
+                                        <!-- SECSAO DE LISTAGEM DE TODAS AS REDES WIFI ALCANCAVEIS  -->
+                                        <v-card-text class="pl-0 pt-0" v-show="currentTab === 'networks'">
+                                            <v-list>    
+                                                
+                                                <v-list-item 
+                                                    class="ma-2 mr-3 ml-3 mb-3 wifi-list-item"
+                                                    :style="network.known ? 'background: rgba(0, 0, 0, 0.2)' : ''"
+                                                    v-for="(network, index) in wifiNetworks"
+                                                    :key="`${network.mac}-${index}`" 
+                                                    v-show="network.ssid">
+
+                                                    <v-row>
+
+                                                        <v-col cols="4" style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+                                                            
+                                                            <v-icon size="small" class="mr-2" v-if="network.known">mdi-wifi-check</v-icon>
+                                                            <v-icon size="small" class="mr-2" v-else>mdi-wifi-strength-4</v-icon>
+                                                            
+                                                            <div 
+                                                                style="display: inline-block; margin-right: 10px; font-weight: bold; cursor: pointer" 
+                                                                @click="cp(network.ssid)">
+                                                                {{ network.ssid }}
+                                                            </div>
+                                                            
+                                                            <v-progress-linear 
+                                                                height="10" 
+                                                                style="display: inline-block;"
+                                                                :value="network.quality"
+                                                                :color="getSignalColor(network.quality)" 
+                                                                class="mt-2"></v-progress-linear>
+
+                                                        </v-col>
+
+                                                        <v-col cols="8"
+                                                               style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap">
+                                                            
+                                                               <strong class="ml-2">Channel: </strong>
+                                                            {{ network.channel }}
+                                                            
+                                                            <strong class="ml-2">Frequency: </strong>
+                                                            {{ network.frequency }}
+
+                                                            <v-icon class="ml-2" style="font-size: smaller;">mdi-lock</v-icon>
+                                                            {{ network.security || '(Public)' }}
+                                                            
+                                                            <a @click="cp(network.mac)" style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+                                                                <v-icon class="ml-2" style="font-size: smaller;">mdi-ethernet</v-icon>
+                                                                {{ network.mac }}
+                                                            </a>
+
+                                                        </v-col>
+                                                        
+                                                    </v-row>
+
+                                                    <v-list-item-action>
+                                                        <v-row>
+                                                            <v-col cols="6" class="pr-0">
+                                                                <v-btn style="padding: 3px; min-width: 36px !important;" height="36" @click="connectToWifi(network)">
+                                                                    <v-icon size="small">mdi-connection</v-icon>
+                                                                </v-btn>
+                                                            </v-col>
+                                                            <v-col cols="6">
+                                                                <v-btn style="padding: 3px; min-width: 36px !important;" height="36" @click="viewWifiNetwork(network)">
+                                                                    <v-icon size="small">mdi-cogs</v-icon>
+                                                                </v-btn>
+                                                            </v-col>
+                                                        </v-row>
+                                                    </v-list-item-action>
+                                                </v-list-item>
+
+                                            </v-list>
+                                        </v-card-text>
+                                        <!------------------------------------------------------------->
+
+
+
+
+                                        <!-- SECSAO DE REDES WIFI CONHECIDAS APENAS  ------------------>
+                                        <v-card-text class="pl-0 pt-0" v-show="currentTab === 'knownWifis'">
+                                            <v-list>
+                                                <v-list-item 
+                                                    class="ma-2 mr-3 ml-3 mb-3 wifi-list-item"
+                                                    v-for="(network, index) in wifiNetworksKnown"
+                                                    :key="`${network.mac}-${index}`" 
+                                                    v-show="network.ssid">
+
+                                                    <v-row>
+
+                                                        <v-col cols="4" style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+                                                            <v-icon size="small" class="mr-2">mdi-wifi-strength-4</v-icon>
+                                                            <div style="display: inline-block; margin-right: 10px;">{{ network.ssid }}</div>
+                                                            <v-progress-linear 
+                                                                height="10" 
+                                                                style="display: inline-block;"
+                                                                :value="network.quality"
+                                                                :color="getSignalColor(network.quality)" 
+                                                                class="mt-2"></v-progress-linear>
+                                                        </v-col>
+
+                                                        <v-col cols="5"
+                                                               style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap">
+                                                            <strong class="ml-2">Channel: </strong>
+                                                            {{ network.channel }}
+                                                            <strong class="ml-2">Frequency: </strong>
+                                                            {{ network.frequency }}
+                                                            <v-icon class="ml-2" style="font-size: smaller;">mdi-lock</v-icon>
+                                                            {{ network.security || '(Public)' }}
+                                                        </v-col>
+                                                        
+                                                        <v-col cols="3" 
+                                                                style="text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+                                                                <v-icon class="ml-2" style="font-size: smaller;">mdi-ethernet</v-icon>
+                                                                {{ network.mac }}
+                                                        </v-col>
+                                                        
+                                                    </v-row>
+
+                                                    <v-list-item-action>
+                                                        <v-row>
+                                                            <v-col class="pr-0">
+                                                                <v-btn style="padding: 3px; min-width: 36px !important;" height="36" @click="connectToWifi(network)">
+                                                                    <v-icon size="small">mdi-connection</v-icon>
+                                                                </v-btn>
+                                                            </v-col>
+                                                            <v-col>
+                                                                <v-btn style="padding: 3px; min-width: 36px !important;" height="36" @click="viewWifiNetwork(network)">
+                                                                    <v-icon size="small">mdi-cogs</v-icon
+                                                                </v-btn>
+                                                            </v-col>
+                                                        </v-row>
+                                                    </v-list-item-action>
+                                                </v-list-item>
+                                                
+                                            </v-list>    
+                                        </v-card-text>
+                                        <!------------------------------------------------------------->
+
+
+
+
+                                        
+                                        <!-- SECSAO DE REDES WIFI CRIADAS (HOTSPOSSTS PESSOAIS) ------>
+                                        
+                                        <v-card-text class="pl-0 pt-0" v-show="currentTab === 'hotspots'">
+                                            MEUS HOTSPOTS
+                                        </v-card-text>
+                                        
+                                        <!------------------------------------------------------------->
+
+
+
+                                    </v-col>
+                                    
+                                </v-row>
+                            </v-card>
+
+                            <v-card class="third-section pa-12" outlined v-else>
+                                <v-card-title>
+                                    <v-icon size="small" class="mr-2">mdi-alert-circle</v-icon>
+                                    No Wi-Fi Networks Available
+                                </v-card-title>
+                                <v-card-subtitle>
+                                    This interface is probably non-managed (down). 
+                                </v-card-subtitle>
+                                <v-card-actions>
+                                    <v-btn :block="true">
+                                        <v-icon size="small" class="mr-2">mdi-rocket</v-icon>
+                                        Launch interface
+                                    </v-btn>
+                                </v-card-actions>
+                            </v-card>
+
+                        </v-col>
+
+
+
+                        <!-- fourth-section -->
+                        <v-col cols="12" class="mt-0 pt-2" v-if="currentTab === 'knownWifis'">
+                            <v-card class="fourth-section">
+
+                            </v-card>
+                        </v-col>
+
+                    
+                    </v-row>
+
+                </v-container>
+
+
+
+
+
+                
+                <!-- FULL PROGRESS LOADER CONTAINER -->
+                <v-container fluid style="height: 100vh; position: absolute; top: 1px; z-index: 999; background-color: rgba(0,0,0,0.3)" v-show="loading">
+                    <v-row align-content="center" class="fill-height" justify="center">
+                        <v-col class="text-subtitle-1 text-center" cols="12">
+                            <v-progress-circular :size="50" color="primary" indeterminate></v-progress-circular>
+                        </v-col>
+                    </v-row>
+                </v-container>
+
+
+
+
+
+                <!-- Dialog de mostrar credenciais da rede -->
+                <div
+                    @keydown.esc="credentialsModalOpen = false"
+                    @click="credentialsModalOpen = false"
+                    style=" align-content: center; height: 100%; position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 999; background-color: rgba(0,0,0,0.3);"
+                    v-if="credentialsModalOpen">
+                    <v-card>
+                        <v-card-text style="text-align: center">
+                            
+
+                            <img @click="cp(wifiNetworkActive.password)" style="cursor: pointer;" :src="wifiNetworkActive.qrcode" height="300px"/>
+
+                        </v-card-text>
+
+                    </v-card>
+                </div>
+
+                
+
+
+            </v-main>
+        </v-app>
+    </div>
+
+    <script src="lib/js/vue.js"></script>
+    <script src="lib/js/vuetify.js"></script>
+    <script src="api/utils.js"></script>
+    
+    <script>
+
+        const { ipcRenderer, ipcMain, clipboard } = require('electron');
+
+        const env = process.env,
+              nodeEnv = env.NODE_ENV || 'development';
+
+        Vue.config.devtools = nodeEnv === 'development' ? true : false;
+
+        new Vue({
+            
+            el: '#app',
+            
+            vuetify: new Vuetify({
+                theme: { dark: TransformStreamDefaultController }
+            }),
+
+            data: {
+                
+                tabs: [
+                    { text: 'Redes', value: 'networks' },  
+                    { text: 'Conexões', value: 'knownWifis' },
+                    { text: 'Hotspots', value: 'hotspots' }
+                ],
+
+                loading: true,
+                currentTab: 'networks',
+                credentialsModalOpen: false,
+                connectionPublicIP: null,
+                wifiConnectionActive: {},
+                wifiInterfaceActive: {},
+                wifiInterfaces: [],
+                wifiConnections: [],
+                wifiNetworksKnown: [],
+                wifiNetworks: []
+            },
+
+            computed: {
+
+                wifiInterfaceActiveIcon () {
+                    if (!this.wifiInterfaceActive.up) { return 'mdi-wifi-cancel'; }
+                    if (this.wifiInterfaceActive.up && this.wifiInterfaceActive.ip) { return 'mdi-lan-connect'; }
+                    if (this.wifiInterfaceActive.up) { return 'mdi-wifi-check'; }
+                },
+
+                wifiNetworkActive () {
+                    return this.wifiNetworks.find(network => network.ssid === this.wifiConnectionActive.ssid);
+                }
+
+            },
+
+            mounted () {
+
+                ipcRenderer.on('fist-section', (event, wifiInterfaces) => {
+                    this.wifiInterfaces = wifiInterfaces.list;
+                    this.wifiInterfaceActive = wifiInterfaces.active;
+                    console.log('this.wifiInterfaces', this.wifiInterfaces);
+                    console.log('this.wifiInterfaceActive', this.wifiInterfaceActive)
+                });
+
+                ipcRenderer.on('wifi-connections', (event, wifiConnections) => {
+                    this.wifiConnections = wifiConnections
+                    this.wifiConnectionActive = wifiConnections[0] || {};
+                    console.log('this.wifiConnections', this.wifiConnections);
+                    console.log('this.wifiConnectionActive', this.wifiConnectionActive)
+                });
+
+                ipcRenderer.on('wifi-networks', (event, wifiNetworks) => {
+                    this.wifiNetworks = wifiNetworks;
+                    console.log('this.wifiNetworks', this.wifiNetworks);
+                });
+
+                ipcRenderer.on('wifi-networks-known', (event, wifiNetworksKnown) => {
+                    this.wifiNetworksKnown = wifiNetworksKnown;
+                    console.log('this.wifiNetworksKnown', this.wifiNetworksKnown)
+                });
+
+                document.addEventListener('keydown', event => {
+
+                    if (!this.credentialsModalOpen && event.key === 'Escape') {
+                        ipcRenderer.send('app-action', 'hide');
+                    }
+                    
+                    if (this.credentialsModalOpen && event.key === 'Enter') {
+                        this.cp(this.wifiNetworkActive.password)
+                        this.credentialsModalOpen = false;
+                    }
+                    
+                    if (this.credentialsModalOpen && event.key === 'Escape') {
+                        this.credentialsModalOpen = false;
+                    }
+                
+                });
+
+                setTimeout(() => {
+                    this.loading = false;
+                    document.getElementById('mainContainer').style.display = 'block';
+                }, 3000);
+            },
+
+            methods: {
+
+                interfaceSwitch (event) {
+                    ipcRenderer.send('wifi-action', 'load', this.wifiInterfaces.find(ifc => ifc.name === event))
+                }, 
+
+                connectToWifi(network) {
+                    ipcRenderer.send('wifi-action', 'connect', network);
+                },
+
+                reconnectActiveWifi() {
+                    ipcRenderer.send('wifi-action', 'connect', this.wifiNetworkActive)
+                },
+
+                disconnectFromWifi() {
+                    ipcRenderer.send('wifi-action', 'disconnect', this.wifiConnectionActive);
+                },
+
+                setupCurrentWifi() {
+                    ipcRenderer.send('wifi-action', 'setup', this.wifiConnectionActive);
+                },
+
+                getConnectionQrcreds() {
+                    this.credentialsModalOpen = true;
+                },
+
+                setDefaultInterface() {
+                    ipcRenderer.send('wifi-action', 'set-default-iface', this.wifiInterfaceActive);
+                },
+
+                cp(text) {
+                    clipboard.writeText(text);
+                    new Notification('Texto copiado para a área de trabalho!')
+                },
+
+                getSignalColor(quality) {
+                    if (quality > 75) { return 'success'; }
+                    if (quality > 50) { return 'warning'; }
+                    if (quality > 25) { return 'error'; }
+                    return 'error';
+                }
+            },
+
+            watch: {
+
+                wifiConnectionActive (newVal, oldVal) {
+                    fetch('https://api.ipify.org?format=json')
+                        .then(response => response.json())
+                        .then(data => this.connectionPublicIP = data.ip)
+                        .catch(error => console.error(error));
+                }
+            }
+        });
+        
+    </script>
+
+    <script src="api/setupSystemBackground.js"></script>
+
+</body>
+
+</html>

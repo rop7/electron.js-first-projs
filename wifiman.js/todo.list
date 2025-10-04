@@ -1,0 +1,48 @@
+OK - autoreloader de wifiNetworks disposables
+OK - ajetar o height
+funcao interna de armazenagem de knownwifis ives de puxar da NetworkManager NMCLI
+OK - clipboard nas props de ip, mac e password
+OK - marcar conexao q for a ativa, na listagem (nao so as known)
+INDO -  do loaderr full
+botao de spoof
+IMPEDIR ABRIR MAIS DE UMA INSTANCIA
+OK - ajustar config de icons para constar no hicolor em /usr/share/icons/hicolor/256x256/apps/rsp.*
+OK - qr code wifi
+OK  - ver senha wifi
+setagem permanente de interface default pelo ip route default (neah?!)
+OK - wifiws salvos
+OK - autoreloader electron
+OK - offlinizar libs CDN
+OK -IMPEDIR DUPLA INSTANCIA
+--- >  VAMOS ? TIRAR SELECTABLE TEXT PELO CSS
+GRAVAR IMPLEMENTACAO DO CONFIG USER PARA WIFIS CONHECIDAS 
+    ...AO INVES DE PUXAR DOS DADOS DO NetworkManager CLI 
+    > e porque?
+
+sulocao para gerencamento de outros tipos de rede
+
+
+1. find out the current/prmary interface data
+    
+    para iniciar corretamente
+    
+    wifi.init({
+        iface: null // network interface, choose a random wifi interface if set to null
+    }); 
+
+get all Intefaces on a object
+
+    var ifconfig = require('wireless-tools/ifconfig');
+
+    ifconfig.status(function(err, status) {
+        console.log(status);
+    });
+
+find out the current/prmary interface data
+
+
+prmeiro get as wlan if
+
+    load all wlan infos on a array
+
+    initializes wifi,init

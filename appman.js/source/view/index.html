@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>rsp.launch</title>
+    <link rel="stylesheet" href="../../lib/css/mdi.css">
+    <link rel="stylesheet" href="../../lib/css/vuetify.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div id="app">
+
+        <v-app>
+
+            <!-- Background underlay -->
+            <div id="background" @click="clickOut"></div>
+
+            <!-- Apps content container -->
+            <v-container id="container" class="pa-4">
+
+                <v-row>
+                    <v-col>
+                        <v-text-field v-model="search" label="Search apps..."></v-text-field>
+                    </v-col>
+                </v-row>
+
+                <v-row v-if="filteredApps.length !== 0">
+
+                    <v-expansion-panels class="pa-4" variant="popout">
+                        
+                        <v-expansion-panel v-for="(app, index) in filteredApps" :key="app.uid" hide-actions>
+          
+                            <v-expansion-panel-title :name="app.name">
+                                <v-row align="center" class="spacer" no-gutters>
+                                    <v-col cols="4" md="1" sm="2">
+                                        <v-avatar size="36px">
+                                            <v-img v-if="app.icon" :src="app.icon || './icons/placeholder.png'"></v-img>
+                                        </v-avatar>
+                                    </v-col>
+                    
+                                    <v-col class="hidden-xs-only text-left ms-2" md="3" sm="5">
+                                        <strong v-html="app.name"></strong>
+                                        <span v-if="app.total" class="text-grey">
+                                            &nbsp;({{ app.total }})
+                                        </span>
+                                    </v-col>
+                    
+                                    <v-col class="text-no-wrap text-left" cols="5" sm="3">
+                                        <v-chip 
+                                            v-if="app.fav" 
+                                            :color="`${app.color}-lighten-1`" 
+                                            class="ms-0 me-2" 
+                                            label 
+                                            small>
+                                            {{ app.fav }} new
+                                        </v-chip>
+                                        <strong v-html="app.name"></strong>
+                                    </v-col>
+                    
+                                    <v-col v-if="app.excerpt" class="text-medium-emphasis text-truncate hidden-sm-and-down">
+                                        &mdash;
+                                        {{ app.comment }}
+                                    </v-col>
+                                </v-row>
+                            </v-expansion-panel-title>
+                    
+                            <v-expansion-panel-text :name="app.comment">
+                                <v-card-text v-text="app.comment"></v-card-text>
+                            </v-expansion-panel-text>
+
+                        </v-expansion-panel>
+
+                    </v-expansion-panels>
+
+                    <!-- <v-list border class="mx-auto" density="compact">
+
+                        <v-subheader class="font-weight-bold">MORE ACTIVE POSTS</v-subheader>
+                    
+                        <v-list-item v-for="(app, index) in filteredApps" :key="app.name + index">
+
+                            <template #prepend>
+                                <v-avatar color="surface-light" size="x-small">
+                                    <v-img :src="app.icon || './icons/placeholder.png'"></v-img>
+                                </v-avatar>
+                            </template>
+                    
+                            <template #title>
+                                <div class="d-flex">
+                                    <div class="text-truncate">{{ app.name }}</div>
+                                    <span class="mx-2">&bull;</span> {{ app.type }}
+                                </div>
+                            </template>
+
+                        </v-list-item>
+                    
+                        <v-divider class="my-2" />
+                    
+                        <div class="px-2">
+                            <v-btn class="text-none" color="primary" slim text="See All" variant="text" />
+                        </div>
+                    </v-list> -->
+
+                    <!-- <v-col cols="12" v-for="(app, index) in filteredApps" :key="app.name + index">
+                        <v-card>
+                            <v-row>
+                                <v-col cols="2">
+                                    <v-img :src="app.icon || './icons/placeholder.png'" width="50" height="50"
+                                        contain></v-img>
+                                </v-col>
+                                <v-col cols="4">
+                                    <v-card-title>{{ app.name }}</v-card-title>
+                                </v-col>
+                                <v-col cols="6">
+                                    <v-card-title>{{ app.comment }}</v-card-title>
+                                </v-col>
+                            </v-row>
+                            <v-row>
+                                <v-col cols="3">
+                                    <v-icon>mdi-code</v-icon>
+                                    <span>{{ app.type }}</span>
+                                </v-col>
+                                <v-col cols="3">
+                                    <v-icon>mdi-format-align-left</v-icon>
+                                    <span>{{ app.categories }}</span>
+                                </v-col>
+                                <v-col cols="3">
+                                    <v-icon>mdi-information</v-icon>
+                                    <span>{{ app.mimetype }}</span>
+                                </v-col>
+                                <v-col cols="3">
+                                    <v-btn @click="launchApp(app.path)">Launch</v-btn>
+                                    <v-btn @click="openAppFolder(app.path)">Open folder</v-btn>
+                                </v-col>
+                            </v-row>
+                        </v-card>
+                    </v-col> -->
+
+                </v-row>
+
+
+                <v-row v-else>
+                    <v-col>
+                        <v-card>
+                            <v-card-text>No apps found</v-card-text>
+                        </v-card>
+                    </v-col>
+                </v-row>
+
+            </v-container>
+
+        </v-app>
+    </div>
+
+    <script src="../../lib/js/vue.js"></script>
+    <script src="../../lib/js/vuetify.js"></script>
+    <script src="../../api/utils.js"></script>
+    <script src="renderer.js"></script>
+    <script src="../../lib/setupSystemBackground.js"></script>
+
+</body>
+
+</html>

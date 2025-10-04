@@ -1,0 +1,42 @@
+{
+  "name": "rsp.redman",
+  "version": "1.0.11",
+  "author": "<ropsoft> zaffpontoquarenta@gmail.com",
+  "description": "A system tray app to control display light warmness",
+  "homepage": "https://github.com/ropsoft/rsp.redman",
+  "main": "main.js",
+ "scripts": {
+    "start": "NODE_ENV=development electron .",
+    "dist": "NODE_ENV=production electron-builder --linux deb --x64",
+    "inst": "killall -9 rsp.redman.bin; sudo apt remove rsp.redman -y --purge; sudo dpkg -i dist/rsp.redman_1.0.11_amd64.deb || true",
+    "postinstall-10": "electron-builder install-app-deps",
+    "postinstall-ll": "sudo mv -f /opt/rsp.redman/rsp.redman /opt/rsp.redman/rsp.redman.bin",
+    "postinstall-13": "sudo cp -rf ./bin.wrapper.bash /opt/rsp.redman/rsp.redman",
+    "postinstall": "npm run postinstall-10; npm run postinstall-ll; npm run postinstall-13",
+    "release": "npm run dist && npm run inst && npm run postinstall",
+    "reload:deps": "rm -rf node_modules; rm package-lock.json; npm install; npm audit fix --force; npm audit fix; npm install; npm rebuild",
+    "version:up": "bash ./.dev/versionUp.sh",
+    "git:up": "git add . && git commit -m 'update' && git push"
+  },
+  
+ "devDependencies": {
+    "electron": "^31.0.1",
+    "electron-packager": "^17.1.2"
+  },
+  
+  "dependencies": {
+    "shelljs": "^0.8.5"
+  },
+  
+  "build": {
+    "appId": "io.ropsoft.rsp.redman",
+    "productName": "rsp.redman",
+    "directories": { "output": "dist" },
+
+  "linux": {
+      "icon": "icons",
+      "target": [ "deb" ],
+      "category": "Settings;Screen;rsp"
+    }
+  }
+}

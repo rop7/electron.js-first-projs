@@ -1,0 +1,55 @@
+{
+  "name": "rsp.appman",
+  "version": "1.0.2",
+  "author": "<ropsoft> zaffpontoquarenta@gmail.com",
+  "description": "A fast and smart launch bar to quick find apps..",
+  "homepage": "https://github.com/ropsoft/redman",
+  "license": "MIT",
+  "settings": "general.json",
+  "main": "source/main.js",
+  "scripts": {
+    "dev": "NODE_ENV=development electron . --remote-allow-origins=* --watch",
+    "start": "NODE_ENV=production electron . --remote-allow-origins=* --watch",
+    "dist": "NODE_ENV=production electron-builder --linux deb --x64",
+    "inst": "killall -9 rsp.appman.bin; sudo apt remove rsp.appman -y --purge; sudo dpkg -i dist/rsp.appman_1.0.14_amd64.deb || true",
+    "wrapper": "bash dev/settleWrapper.sh",
+    "postinstall": "electron-builder install-app-deps",
+    "release": "npm run dist && npm run inst && npm run postinstall",
+    "reload:deps": "rm -rf node_modules; rm package-lock.json; npm install; npm audit fix --force; npm audit fix; npm install; npm rebuild",
+    "version:up": "bash ./dev/versionUp.sh",
+    "git:up": "git add . && git commit -m 'update' && git push",
+    "test": "npm run test:findIcon && npm run test:findIconInDir && npm run test:parseDesktopFile && npm run test:getApps",
+    "test:findIcon": "mocha ./test/findIcon.test.mjs",
+    "test:findIconInDir": "mocha ./test/findIconInDir.test.mjs",
+    "test:parseDesktopFile": "mocha ./test/parseDesktopFile.test.mjs",
+    "test:parseDesktopFile2": "mocha ./test/parseDesktopFile2.test.mjs",
+    "test:getApps": "mocha ./test/getApps.test.mjs"
+  },
+  "build": {
+    "appId": "io.ropsoft.rsp.appman",
+    "productName": "rsp.appman",
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "icon": "icons",
+      "target": [
+        "deb"
+      ],
+      "category": "Settings;Utility;Applications;rsp"
+    }
+  },
+  "dependencies": {
+    "chokidar": "3.6.0",
+    "rsp.eventBus": "github:roddonalds/rsp.eventBus.js",
+    "vue": "^3.4.31"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.6.0",
+    "chai": "^5.1.1",
+    "electron": "^31.1.0",
+    "electron-packager": "^17.1.2",
+    "mocha": "^10.6.0",
+    "sinon": "18.0.0"
+  }
+}

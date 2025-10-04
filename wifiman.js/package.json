@@ -1,0 +1,57 @@
+{
+  "name": "rsp.wifiman",
+  "version": "1.0.14",
+  "license": "AGPL-3.0-only",
+  "author": "ropsoft <zaffpontoquarenta@gmail.com>",
+  "description": "A Wifi connections management application.",
+  "homepage": "https://github.com/ropsoft/rsp.wifiman",
+  "main": "main.js",
+  "scripts": {
+    "dev": "NODE_ENV=development electron . --remote-allow-origins=* --watch",
+    "start": "NODE_ENV=production electron . --remote-allow-origins=* --watch",
+    "dist": "NODE_ENV=production electron-builder",
+    "inst": "killall -9 rsp.wifiman.bin; sudo apt remove rsp.wifiman -y --purge; sudo dpkg -i dist/rsp.wifiman_1.0.14_amd64.deb || true",
+    "wrapper": "bash dev/settleWrapper.sh",
+    "postinstall": "electron-builder install-app-deps",
+    "release": "npm run dist && npm run wrapper && npm run inst && npm run postinstall",
+    "reload:deps": "rm -rf node_modules; rm package-lock.json; npm install; npm audit fix --force; npm audit fix; npm install; npm rebuild",
+    "version:up": "bash ./dev/versionUp.sh", 
+    "git:up": "git add . && git commit -m 'update' && git push",
+    "test:getInterfaces": "node ./test/getInterfaces.js",
+    "test:getKnownWifis": "node ./test/getKnownWifis.js"
+  },
+  "build": {
+    "appId": "io.ropsoft.rsp.wifiman",
+    "productName": "rsp.wifiman",
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "icon": "icons",
+      "target": [
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Settings;Network;rsp"
+    }
+  },
+  "dependencies": {
+    "electron-devtools-installer": "3.2.0",
+    "electron-prompt": "1.7.0",
+    "node-wifi": "2.0.16",
+    "qrcode": "1.5.3",
+    "shelljs": "0.8.5",
+    "wireless-tools": "0.19.0"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "3.6.0",  
+    "@vue/devtools": "6.6.3",
+    "electron": "31.0.1",
+    "electron-builder": "24.13.3",
+    "electron-packager": "17.1.2"
+  }
+}

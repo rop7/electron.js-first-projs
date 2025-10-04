@@ -1,0 +1,26 @@
+* {
+    overflow: hidden;
+    color: whitesmoke;
+    background: transparent !important;
+    background-color: transparent !important;
+}
+
+#container {
+    border-radius: 7px;
+    height: 100%;
+    width: 50%;
+    bottom: 0;
+    z-index: 999;
+    position: fixed;
+    background: rgba(0, 0, 0, 0.3) !important;
+    background-color: rgba(0, 0, 0, 0.3) !important;
+}
+
+#background {
+    width: 100vw;
+    z-index: 777;
+    height: 100% !important;
+    display: flex;
+    position: absolute;
+    background: rgba(0, 0, 0, 0.3) !important;
+}

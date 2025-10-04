@@ -1,0 +1,87 @@
+@import 'lib/css/vuetify.css';
+@import 'lib/css/mdi.css';
+
+hr {
+    margin-top: 7px !important;
+    margin-bottom: 7px !important;
+    opacity: 0.15;
+}
+
+html {
+    overflow: hidden;
+}
+
+.v-card__title {
+    font-size: 85%;
+}
+
+.v-btn {
+    height: 30px;
+}
+
+.v-btn__content {
+    font-size: 75%;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(90, 90, 90, 0);
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0);
+}
+
+.third-section .v-list {
+    overflow-y: scroll !important;
+    height: calc(100vh - 267px) !important;
+    min-height: calc(100vh - 267px) !important;
+}
+
+.second-section {
+    height: 125px !important;
+    min-height: 125px !important;
+}
+
+.second-section * {
+    line-height: 75% !important;
+    font-size: 93% !important;
+}
+
+.wifi-list-item {
+    padding-right: 0;
+    font-size: 80% !important;
+    border-left: 1px solid #151414;
+    border-bottom: 1px solid #151414;
+}
+
+.wifi-list-item .v-list-item__action {
+    padding: 3px !important;
+    margin: 5px !important;
+}
+
+.wifi-list-item .v-list-item__content b,
+.wifi-list-item .v-list-item__content .v-icon {
+    font-size: 99% !important;
+}
+
+.v-card {
+    background-color: #1e1e1e47 !important;
+}
+
+.v-card .v-list {
+    background-color: transparent !important;
+}
+
+.theme--dark.v-sheet--outlined {
+    border: thin solid #151414 !important;
+}
+
+
+.v-messages, .v-text-field__details {
+    display: none !important;
+}
